@@ -19,10 +19,15 @@ import Step5Safety from './components/steps/Step5Safety'
 import Step6Summary from './components/steps/Step6Summary'
 import CmaCompareView from './components/CmaCompareView'
 
+function getInitialViewMode() {
+  if (typeof window === 'undefined') return 'pitch'
+  return window.location.hash.toLowerCase() === '#cma' ? 'cma' : 'pitch'
+}
+
 export default function App() {
   const [params, setParams] = useState(DEFAULT_PARAMS)
   const [currentStep, setCurrentStep] = useState(1)
-  const [viewMode, setViewMode] = useState('pitch') // 'pitch' | 'print'
+  const [viewMode, setViewMode] = useState(getInitialViewMode) // 'pitch' | 'print' | 'cma'
   const [isWhatIfOpen, setIsWhatIfOpen] = useState(false)
   const [applySubsidy, setApplySubsidy] = useState(true)
   const [applySubvention, setApplySubvention] = useState(true)
@@ -67,6 +72,28 @@ export default function App() {
     }
   }, [])
 
+  const handleViewModeChange = useCallback((mode) => {
+    setViewMode(mode)
+    if (typeof window !== 'undefined') {
+      if (mode === 'cma') {
+        if (window.location.hash.toLowerCase() !== '#cma') {
+          window.location.hash = 'cma'
+        }
+      } else if (window.location.hash) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      }
+    }
+  }, [])
+
+  // Listen to direct URL hash changes (e.g. /#cma)
+  useEffect(() => {
+    const syncHash = () => {
+      setViewMode(window.location.hash.toLowerCase() === '#cma' ? 'cma' : 'pitch')
+    }
+    window.addEventListener('hashchange', syncHash)
+    return () => window.removeEventListener('hashchange', syncHash)
+  }, [])
+
   // Keyboard Left/Right arrow navigation in Pitch Mode
   useEffect(() => {
     if (viewMode !== 'pitch') return
@@ -105,7 +132,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f6f9] text-slate-900">
       {/* Screen Header */}
-      <Header viewMode={viewMode} onViewModeChange={setViewMode} onPrint={handlePrint} />
+      <Header viewMode={viewMode} onViewModeChange={handleViewModeChange} onPrint={handlePrint} />
 
       {/* Sticky Scenario Pill Bar */}
       <ScenarioBar
