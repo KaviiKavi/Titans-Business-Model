@@ -18,10 +18,14 @@ import Step4Loan from './components/steps/Step4Loan'
 import Step5Safety from './components/steps/Step5Safety'
 import Step6Summary from './components/steps/Step6Summary'
 import CmaCompareView from './components/CmaCompareView'
+import FeesStructurePage from './components/FeesStructurePage'
 
 function getInitialViewMode() {
   if (typeof window === 'undefined') return 'pitch'
-  return window.location.hash.toLowerCase() === '#cma' ? 'cma' : 'pitch'
+  const hash = window.location.hash.toLowerCase()
+  if (hash === '#cma') return 'cma'
+  if (hash === '#fees') return 'fees'
+  return 'pitch'
 }
 
 export default function App() {
@@ -75,20 +79,24 @@ export default function App() {
   const handleViewModeChange = useCallback((mode) => {
     setViewMode(mode)
     if (typeof window !== 'undefined') {
-      if (mode === 'cma') {
-        if (window.location.hash.toLowerCase() !== '#cma') {
-          window.location.hash = 'cma'
+      if (mode === 'cma' || mode === 'fees') {
+        if (window.location.hash.toLowerCase() !== `#${mode}`) {
+          window.location.hash = mode
         }
       } else if (window.location.hash) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search)
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }, [])
 
-  // Listen to direct URL hash changes (e.g. /#cma)
+  // Listen to direct URL hash changes (e.g. /#cma, /#fees)
   useEffect(() => {
     const syncHash = () => {
-      setViewMode(window.location.hash.toLowerCase() === '#cma' ? 'cma' : 'pitch')
+      const hash = window.location.hash.toLowerCase()
+      if (hash === '#cma') setViewMode('cma')
+      else if (hash === '#fees') setViewMode('fees')
+      else setViewMode('pitch')
     }
     window.addEventListener('hashchange', syncHash)
     return () => window.removeEventListener('hashchange', syncHash)
@@ -134,24 +142,27 @@ export default function App() {
       {/* Screen Header */}
       <Header viewMode={viewMode} onViewModeChange={handleViewModeChange} onPrint={handlePrint} />
 
-      {/* Sticky Scenario Pill Bar */}
-      <ScenarioBar
-        params={params}
-        isCustom={isCustom}
-        onSelectPreset={handleSelectPreset}
-        isWhatIfOpen={isWhatIfOpen}
-        onToggleWhatIf={() => setIsWhatIfOpen((o) => !o)}
-        onResetDefaults={handleResetDefaults}
-      />
+      {/* Sticky Scenario Pill Bar & What-If Drawer (hidden on standalone Fees card page) */}
+      {viewMode !== 'fees' && (
+        <>
+          <ScenarioBar
+            params={params}
+            isCustom={isCustom}
+            onSelectPreset={handleSelectPreset}
+            isWhatIfOpen={isWhatIfOpen}
+            onToggleWhatIf={() => setIsWhatIfOpen((o) => !o)}
+            onResetDefaults={handleResetDefaults}
+          />
 
-      {/* Collapsible What-If Controls Drawer */}
-      <WhatIfDrawer
-        isOpen={isWhatIfOpen}
-        params={params}
-        onChangeParam={handleChangeParam}
-        onReset={handleResetDefaults}
-        onClose={() => setIsWhatIfOpen(false)}
-      />
+          <WhatIfDrawer
+            isOpen={isWhatIfOpen}
+            params={params}
+            onChangeParam={handleChangeParam}
+            onReset={handleResetDefaults}
+            onClose={() => setIsWhatIfOpen(false)}
+          />
+        </>
+      )}
 
       {/* Print-Only Formal Dossier Header */}
       <div className="print-only border-b-2 border-[#0f213d] pb-3 mb-4">
@@ -161,20 +172,23 @@ export default function App() {
               TITAN FITNESS — Poolavadi, Tiruppur District
             </h1>
             <p className="text-xs font-semibold text-slate-600 mt-0.5">
-              DIC NEEDS Scheme Term Loan Business Model Briefing &middot; Collector Office &amp;
-              Bank Review Dossier
+              {viewMode === 'fees'
+                ? 'Official Membership Fees Structure & Personal Training Rate Card'
+                : 'DIC NEEDS Scheme Term Loan Business Model Briefing · Collector Office & Bank Review Dossier'}
             </p>
           </div>
-          <div className="text-right text-xs tabular-nums">
-            <div className="font-bold text-[#0f213d]">
-              Active Scenario: {params.members} Members (
-              {((params.members / 10000) * 100).toFixed(1)}%)
+          {viewMode !== 'fees' && (
+            <div className="text-right text-xs tabular-nums">
+              <div className="font-bold text-[#0f213d]">
+                Active Scenario: {params.members} Members (
+                {((params.members / 10000) * 100).toFixed(1)}%)
+              </div>
+              <div className="text-slate-600">
+                {activeLoanRow.shortLabel} &middot; Net {formatINR(activeLoanRow.netActive)}/mo
+                &middot; DSCR {activeLoanRow.dscrActive.toFixed(2)}x
+              </div>
             </div>
-            <div className="text-slate-600">
-              {activeLoanRow.shortLabel} &middot; Net {formatINR(activeLoanRow.netActive)}/mo
-              &middot; DSCR {activeLoanRow.dscrActive.toFixed(2)}x
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -183,7 +197,12 @@ export default function App() {
         ref={mainRef}
         className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-4 scroll-mt-14"
       >
-        {viewMode === 'cma' ? (
+        {viewMode === 'fees' ? (
+          <FeesStructurePage
+            onBackToPitch={() => handleViewModeChange('pitch')}
+            onPrint={handlePrint}
+          />
+        ) : viewMode === 'cma' ? (
           <CmaCompareView
             params={params}
             snapshot={snapshot}
@@ -334,13 +353,23 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer — generous bottom clearance on mobile so host badges never overlap content */}
+      {/* Footer — includes quick bottom link to Fees Structure */}
       <footer className="mt-auto border-t border-slate-200 bg-white pb-16 sm:pb-0">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
           <span>
             <strong className="text-slate-700">TITAN FITNESS</strong> &middot; Poolavadi, Tiruppur &middot; DIC NEEDS Scheme
           </span>
-          <span>Census 2011 PCA &amp; TNPDCL LT-V &middot; Offline-Ready</span>
+          <div className="no-print flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange(viewMode === 'fees' ? 'pitch' : 'fees')}
+              className="font-bold text-[#0f213d] hover:text-emerald-700 underline underline-offset-2 cursor-pointer"
+            >
+              {viewMode === 'fees' ? 'Back to Business Model' : 'Fees Structure'}
+            </button>
+            <span className="hidden sm:inline text-slate-300">|</span>
+            <span className="hidden sm:inline">Census 2011 PCA &amp; TNPDCL LT-V</span>
+          </div>
         </div>
       </footer>
     </div>

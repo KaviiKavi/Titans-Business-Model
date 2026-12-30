@@ -1,4 +1,4 @@
-import { Dumbbell, Printer, Layers, FileText } from 'lucide-react'
+import { Dumbbell, Printer, Layers, FileText, BadgeIndianRupee } from 'lucide-react'
 
 export default function Header({ viewMode, onViewModeChange, onPrint }) {
   return (
@@ -29,7 +29,7 @@ export default function Header({ viewMode, onViewModeChange, onPrint }) {
               role="tab"
               aria-selected={viewMode === 'pitch'}
               onClick={() => onViewModeChange('pitch')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
                 viewMode === 'pitch'
                   ? 'bg-white text-[#0f213d]'
                   : 'text-slate-200 hover:text-white'
@@ -37,14 +37,29 @@ export default function Header({ viewMode, onViewModeChange, onPrint }) {
               title="Pitch Mode"
             >
               <Layers className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Pitch Mode</span>
+              <span className="hidden md:inline">Pitch Mode</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'fees'}
+              onClick={() => onViewModeChange('fees')}
+              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
+                viewMode === 'fees'
+                  ? 'bg-white text-[#0f213d]'
+                  : 'text-slate-200 hover:text-white'
+              }`}
+              title="Fees Structure"
+            >
+              <BadgeIndianRupee className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Fees</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={viewMode === 'print'}
               onClick={() => onViewModeChange('print')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
                 viewMode === 'print'
                   ? 'bg-white text-[#0f213d]'
                   : 'text-slate-200 hover:text-white'
@@ -52,7 +67,7 @@ export default function Header({ viewMode, onViewModeChange, onPrint }) {
               title="Full 1-Page / PDF View"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">1-Page PDF</span>
+              <span className="hidden md:inline">1-Page PDF</span>
             </button>
           </div>
 
