@@ -154,9 +154,7 @@ export default function App() {
       {/* Main Content */}
       <main
         ref={mainRef}
-        className={`flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-4 scroll-mt-14 ${
-          viewMode === 'pitch' ? 'pb-20 sm:pb-6' : ''
-        }`}
+        className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-4 scroll-mt-14"
       >
         {viewMode === 'cma' ? (
           <CmaCompareView
@@ -309,7 +307,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer */}
+      {/* Footer — generous bottom clearance on mobile so host badges never overlap content */}
       <footer className="mt-auto border-t border-slate-200 bg-white pb-16 sm:pb-0">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
           <span>
